@@ -1,0 +1,123 @@
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DeltaMovableGUI"
+ScreenGui.ResetOnSpawn = false
+pcall(function()
+    ScreenGui.Parent = game:GetService("CoreGui")
+end)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 300, 0, 260)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -130)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+-- Botão Fechar
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.new(1, 1, 1)
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.TextSize = 16
+CloseButton.Parent = MainFrame
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Caixa de texto para o nome do jogador
+local PlayerNameTextBox = Instance.new("TextBox")
+PlayerNameTextBox.Name = "PlayerNameTextBox"
+PlayerNameTextBox.Size = UDim2.new(1, -20, 0, 30)
+PlayerNameTextBox.Position = UDim2.new(0, 10, 0, 40)
+PlayerNameTextBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+PlayerNameTextBox.Text = "Nome do Jogador"
+PlayerNameTextBox.PlaceholderText = "Nome do Jogador"
+PlayerNameTextBox.TextColor3 = Color3.new(1, 1, 1)
+PlayerNameTextBox.Font = Enum.Font.SourceSans
+PlayerNameTextBox.TextSize = 14
+PlayerNameTextBox.Parent = MainFrame
+
+-- Botão de Teleporte
+local TeleportButton = Instance.new("TextButton")
+TeleportButton.Name = "TeleportButton"
+TeleportButton.Size = UDim2.new(1, -20, 0, 30)
+TeleportButton.Position = UDim2.new(0, 10, 0, 80)
+TeleportButton.BackgroundColor3 = Color3.fromRGB(70, 150, 200)
+TeleportButton.Text = "Teleportar"
+TeleportButton.TextColor3 = Color3.new(1, 1, 1)
+TeleportButton.Font = Enum.Font.SourceSansBold
+TeleportButton.TextSize = 16
+TeleportButton.Parent = MainFrame
+
+-- Lógica para o Teleporte
+TeleportButton.MouseButton1Click:Connect(function()
+    local playerName = PlayerNameTextBox.Text
+    local playerToTeleport = game.Players:FindFirstChild(playerName)
+
+    if playerToTeleport and playerToTeleport.Character and playerToTeleport.Character:FindFirstChild("HumanoidRootPart") then
+        local myCharacter = game.Players.LocalPlayer.Character
+        
+        if myCharacter and myCharacter:FindFirstChild("HumanoidRootPart") then
+            local targetPosition = playerToTeleport.Character.HumanoidRootPart.CFrame
+            myCharacter.HumanoidRootPart.CFrame = targetPosition * CFrame.new(0, 5, 0) -- Adiciona um pequeno offset para evitar teleporte dentro do jogador
+        else
+            warn("Não foi possível encontrar o seu personagem. Certifique-se de que ele existe.")
+        end
+    else
+        warn("Jogador não encontrado ou não tem um personagem. Verifique o nome e tente novamente.")
+    end
+end)
+
+-- Botão de Visualizar
+local ViewButton = Instance.new("TextButton")
+ViewButton.Name = "ViewButton"
+ViewButton.Size = UDim2.new(1, -20, 0, 30)
+ViewButton.Position = UDim2.new(0, 10, 0, 120)
+ViewButton.BackgroundColor3 = Color3.fromRGB(100, 200, 100)
+ViewButton.Text = "Visualizar"
+ViewButton.TextColor3 = Color3.new(1, 1, 1)
+ViewButton.Font = Enum.Font.SourceSansBold
+ViewButton.TextSize = 16
+ViewButton.Parent = MainFrame
+
+-- Lógica para Visualizar (usando o nome da TextBox)
+ViewButton.MouseButton1Click:Connect(function()
+    local playerName = PlayerNameTextBox.Text
+    local playerToView = game.Players:FindFirstChild(playerName)
+
+    if playerToView and playerToView.Character and playerToView.Character:FindFirstChild("Humanoid") then
+        local camera = workspace.CurrentCamera
+        camera.CameraSubject = playerToView.Character:FindFirstChild("Humanoid")
+    else
+        warn("Jogador não encontrado ou sem personagem.")
+   end
+end)
+
+
+local ViewSelfButton = Instance.new("TextButton")
+ViewSelfButton.Name = "ViewSelfButton"
+ViewSelfButton.Size = UDim2.new(1, -20, 0, 30)
+ViewSelfButton.Position = UDim2.new(0, 10, 0, 160)
+ViewSelfButton.BackgroundColor3 = Color3.fromRGB(200, 200, 100)
+ViewSelfButton.Text = "Voltar para mim"
+ViewSelfButton.TextColor3 = Color3.new(0, 0, 0)
+ViewSelfButton.Font = Enum.Font.SourceSansBold
+ViewSelfButton.TextSize = 16
+ViewSelfButton.Parent = MainFrame
+
+ViewSelfButton.MouseButton1Click:Connect(function()
+    local localPlayer = game.Players.LocalPlayer
+    if localPlayer.Character and localPlayer.Character:FindFirstChild("Humanoid") then
+        workspace.CurrentCamera.CameraSubject = localPlayer.Character.Humanoid
+    else
+        warn("Seu personagem não foi encontrado.")
+    end
+end)
+
